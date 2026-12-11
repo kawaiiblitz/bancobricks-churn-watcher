@@ -2,7 +2,7 @@
   <img src="assets/bancobricks_logo.png" alt="BancoBricks" width="180">
 </p>
 
-# agents_workshop_banking_churn — Taller de agentes "Churn Watcher" (BancoBricks)
+#  Taller de agentes "Churn Watcher" (BancoBricks)
 
 Desarrollo agéntico de punta a punta en Databricks en 2 horas, sobre un caso de **churn bancario**.
 *BancoBricks es un banco ficticio: todos los datos, nombres y eventos son sintéticos.*
