@@ -4,7 +4,7 @@
 
 #  Taller de agentes "Churn Watcher" (BancoBricks)
 
-Desarrollo agéntico de punta a punta en Databricks en 2 horas, sobre un caso de **churn bancario**.
+Desarrollo agéntico de punta a punta en Databricks sobre un caso de **churn bancario**.
 *BancoBricks es un banco ficticio: todos los datos, nombres y eventos son sintéticos.*
 
 **El agente:** *Churn Watcher*. Todos los días revisa los KPIs de retención (cierres de cuenta, cancelaciones de tarjeta,
@@ -12,7 +12,7 @@ quejas, transferencias salientes), detecta picos inesperados, descompone el camb
 lo cruza con el calendario de negocio, dimensiona a los clientes en riesgo con un modelo de ML de churn, recomienda la oferta de
 retención del playbook y propone una alerta para Slack que **una persona aprueba** antes de publicarse.
 
-## Agenda (120 min, instructor-led, en español)
+## Agenda 
 
 | # | Min | Bloque | Notebook |
 |---|---|---|---|
