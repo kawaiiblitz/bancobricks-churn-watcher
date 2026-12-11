@@ -1,0 +1,90 @@
+# Ejemplo de CI/CD en Azure DevOps para el Churn Watcher de BancoBricks (material del taller: NO está activo).
+# Para usarlo: Pipelines › New pipeline › Azure Repos Git › Existing YAML file › docs/ci/azure_devops_pipeline_example.yml
+#
+# Autenticación (sin secretos): una service connection de Azure Resource Manager con workload identity federation,
+# ligada a un service principal de Microsoft Entra que ya está agregado al workspace de Databricks con sus permisos.
+# Cada comando de la CLI de databricks corre dentro de un task AzureCLI@2: la CLI usa esa sesión de Azure.
+#
+# En Azure Repos, la validación del PR se activa con una branch policy en main (Build validation → este pipeline);
+# el bloque `pr:` de abajo solo aplica si el repo vive en GitHub o Bitbucket.
+
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  serviceConnection: databricks-deploy-sc                          # nombre de la service connection (WIF)
+  DATABRICKS_HOST: https://oneenvazure.azuredatabricks.net          # workspace del taller; prod va en su propio target
+  isPR: $[eq(variables['Build.Reason'], 'PullRequest')]
+
+stages:
+  # 1 · REVISIONES: en cada PR y en cada merge. Contratos de herramientas + bundle válido.
+  - stage: Checks
+    jobs:
+      - job: checks
+        steps:
+          - checkout: self
+          - script: curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+            displayName: Instalar la CLI de Databricks
+          - script: pip install pytest && pytest tests/
+            displayName: Pruebas del núcleo (contratos de herramientas)
+          - task: AzureCLI@2
+            displayName: databricks bundle validate
+            inputs:
+              azureSubscription: $(serviceConnection)
+              useGlobalConfig: true
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: databricks bundle validate -t dev
+
+  # 2 · COMPUERTA DE EVALUACIÓN: solo en PRs. La evaluación del bloque 6 corre como prueba; si baja la calidad, el PR no se puede completar.
+  - stage: EvalGate
+    dependsOn: Checks
+    condition: and(succeeded(), eq(variables.isPR, true))
+    jobs:
+      - job: eval
+        timeoutInMinutes: 60
+        steps:
+          - checkout: self
+          - script: curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+            displayName: Instalar la CLI de Databricks
+          - task: AzureCLI@2
+            displayName: Evaluación (notebook 06, modo rápido)
+            inputs:
+              azureSubscription: $(serviceConnection)
+              useGlobalConfig: true
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                databricks bundle deploy -t dev
+                databricks bundle run churn_watcher_eval -t dev   # job de ejemplo: corre el 06 en modo rápido y
+                                                                  # falla si los scorers deterministas < 0.9
+
+  # 3 · DESPLEGAR: solo al hacer merge a main. Despliega el pipeline (como service principal), nunca una laptop.
+  - stage: Deploy
+    dependsOn: Checks
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables.isPR, true))
+    jobs:
+      - deployment: deploy
+        environment: bancobricks-shared                             # environment de Azure DevOps: aquí se ponen aprobaciones manuales
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - script: curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+                  displayName: Instalar la CLI de Databricks
+                - task: AzureCLI@2
+                  displayName: databricks bundle deploy
+                  inputs:
+                    azureSubscription: $(serviceConnection)
+                    useGlobalConfig: true
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: databricks bundle deploy -t shared   # el job diario arranca en shadow

@@ -1,0 +1,33 @@
+# The Churn Watcher in production: detect -> propose drafts -> publish approved drafts.
+# rollout_mode is an operator decision (job parameter), never the LLM's:
+#   shadow : drafts are stored as SHADOW, nothing is ever posted (weeks 1-2: compare with what analysts would have said)
+#   gated  : drafts are PROPOSED, a human approves each one, the publisher posts APPROVED rows
+#   auto   : low-severity drafts are auto-approved; high/medium still need a human
+resources:
+  jobs:
+    churn_watcher_daily:
+      name: "[Churn Watcher] daily watch"
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: "0 0 13 * * ?"      # 13:00 UTC = 07:00 CDMX
+        timezone_id: UTC
+        pause_status: PAUSED                         # unpause when moving to gated
+      email_notifications:
+        on_failure: ["${var.notify_email}"]
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: rollout_mode
+          default: shadow
+        - name: model_alias
+          default: champion
+        - name: slack_connection
+          default: ${var.slack_connection}
+        - name: run_id
+          default: "{{job.run_id}}"
+      tasks:
+        - task_key: detect_and_propose
+          notebook_task: {notebook_path: ../src/jobs/detect_and_propose.py}
+        - task_key: publish_slack
+          depends_on: [{task_key: detect_and_propose}]
+          notebook_task: {notebook_path: ../src/jobs/publish_slack.py}

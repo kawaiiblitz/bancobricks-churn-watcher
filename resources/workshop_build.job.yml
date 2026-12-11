@@ -1,0 +1,32 @@
+# Runs the workshop notebooks end-to-end on serverless — used to verify the workshop before each delivery.
+resources:
+  jobs:
+    workshop_build:
+      name: "[BancoBricks workshop] build & verify"
+      max_concurrent_runs: 1
+      email_notifications:
+        on_failure: ["${var.notify_email}"]
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+      tasks:
+        - task_key: setup
+          notebook_task: {notebook_path: ../notebooks/00_Setup_Instructor.py}
+        - task_key: nb02_langgraph
+          depends_on: [{task_key: setup}]
+          notebook_task: {notebook_path: ../notebooks/02_Demo_Agente_LangGraph.py}
+        - task_key: nb03_tools
+          depends_on: [{task_key: nb02_langgraph}]
+          notebook_task: {notebook_path: ../notebooks/03_Demo_Herramientas.py}
+        - task_key: nb04_security
+          depends_on: [{task_key: nb03_tools}]
+          notebook_task: {notebook_path: ../notebooks/04_Demo_Seguridad_Acceso_HITL.py}
+        - task_key: nb05_tracing
+          depends_on: [{task_key: nb04_security}]
+          notebook_task: {notebook_path: ../notebooks/05_Demo_Trazas_Depuracion.py}
+        - task_key: nb06_evaluation
+          depends_on: [{task_key: nb05_tracing}]
+          notebook_task: {notebook_path: ../notebooks/06_Demo_Evaluacion.py}
+        - task_key: nb07_deploy
+          depends_on: [{task_key: nb06_evaluation}]
+          notebook_task: {notebook_path: ../notebooks/07_Demo_Despliegue_Slack_Produccion.py}

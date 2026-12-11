@@ -1,0 +1,16 @@
+.env
+.env.*
+dist/
+.databricks/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+.ipynb_checkpoints/
+
+# Agent Bricks project: coding-agent skills and local dev state
+churn_watcher_agentbricks/.agent/
+churn_watcher_agentbricks/.agents/
+churn_watcher_agentbricks/.claude/
+churn_watcher_agentbricks/.agentbricks/*
+!churn_watcher_agentbricks/.agentbricks/project.toml

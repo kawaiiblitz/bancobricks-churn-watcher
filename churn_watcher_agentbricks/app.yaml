@@ -1,0 +1,43 @@
+command:
+- uv
+- run
+- start-server
+env:
+- name: CHURN_WATCHER_CATALOG
+  value: bancobricks_agents
+- name: CHURN_WATCHER_WAREHOUSE_ID
+  value: a52732a5e13cff4c
+- name: CHURN_WATCHER_GENIE_SPACE_ID
+  value: 01f1f43aae081780a3cdb76514adadf6
+- name: CHURN_WATCHER_VS_INDEX
+  value: bancobricks_agents.bb_gold.knowledge_index
+- name: CHURN_WATCHER_ROLLOUT_MODE
+  value: shadow
+- name: CHURN_WATCHER_AGENT_VERSION
+  value: agentbricks-app
+- name: CHURN_WATCHER_TOOL_TRANSPORT
+  value: mcp
+- name: CHURN_WATCHER_APP_MODEL
+  value: system.ai.claude-sonnet-5
+- name: MLFLOW_TRACKING_URI
+  value: databricks
+- name: PIP_INDEX_URL
+  value: https://pypi.org/simple/
+- name: UV_INDEX_URL
+  value: https://pypi.org/simple/
+- name: UV_DEFAULT_INDEX
+  value: https://pypi.org/simple/
+- name: MLFLOW_EXPERIMENT_ID
+  value: '2943083386874638'
+- name: AGENT_MEMORY_STORE
+  value: bancobricks-churn-watcher-memory
+- name: AGENT_SESSION_STORE
+  value: bancobricks-churn-watcher-sessions
+- name: DATABRICKS_AGENTBRICKS_RUNTIME_STORE_LAKEBASE_BRANCH
+  value: projects/databricks-internal-custom-agents/branches/production
+- name: DATABRICKS_AGENTBRICKS_RUNTIME_STORE_DATABASE
+  value: agent-bricks-churn-watcher
+- name: DATABRICKS_AGENTBRICKS_RUNTIME_STORE_USERNAME
+  value: 2f7547e8-5756-4860-a1f3-62d074ae7861
+- name: DATABRICKS_AGENTBRICKS_RUNTIME_STORE_SCHEMA
+  value: databricks_agentkit_runtime

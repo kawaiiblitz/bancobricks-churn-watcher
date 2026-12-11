@@ -1,0 +1,44 @@
+# Example CI/CD for the BancoBricks Churn Watcher (teaching material: not active, lives outside .github/workflows).
+# Copy to .github/workflows/churn_watcher.yml and set DATABRICKS_HOST / DATABRICKS_CLIENT_ID / DATABRICKS_CLIENT_SECRET
+# as repository secrets of a deployment service principal.
+name: churn-watcher
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:                         # every PR: tool contracts + bundle validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: pip install pytest && pytest tests/
+      - run: databricks bundle validate -t dev
+        env: &dbx
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+
+  eval-gate:                      # PRs that touch prompts, model or tools: block 6 as a test
+    needs: checks
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: |
+          databricks bundle deploy -t dev
+          databricks bundle run churn_watcher_eval -t dev   # example job: runs notebook 06 in quick mode and
+                                                          # fails if the deterministic scorers < 0.9
+        env: *dbx
+
+  deploy-stage:                   # merge to main: the pipeline deploys, not a laptop
+    needs: checks
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: databricks bundle deploy -t shared
+        env: *dbx

@@ -1,0 +1,13 @@
+# One-click instructor setup (00_Setup_Instructor) — run the day before the session.
+resources:
+  jobs:
+    workshop_setup:
+      name: "[BancoBricks workshop] instructor setup"
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+      tasks:
+        - task_key: setup
+          notebook_task:
+            notebook_path: ../notebooks/00_Setup_Instructor.py

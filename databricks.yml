@@ -1,0 +1,57 @@
+# BancoBricks Churn Watcher workshop — Databricks Asset Bundle
+#   databricks bundle deploy -p oneenv-finops                        # sync notebooks/src + create jobs
+#   databricks bundle run workshop_setup -p oneenv-finops            # instructor setup (day before)
+#   databricks bundle run workshop_build -p oneenv-finops            # run the workshop end-to-end (verification)
+#   databricks bundle run churn_watcher_daily -p oneenv-finops --params rollout_mode=gated
+bundle:
+  name: agents_workshop_banking_churn
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - "churn_watcher_agentbricks/.venv/**"
+    - "churn_watcher_agentbricks/.agentbricks/**"
+    - "churn_watcher_agentbricks/.env"
+    - "**/__pycache__/**"
+    - "scripts/**"
+    - "docs/**/*.pdf"
+
+# Co-instructors and workspace admins keep full control of every bundle resource (jobs, bundle folder).
+permissions:
+  - group_name: admins
+    level: CAN_MANAGE
+  - user_name: instructor1@example.com
+    level: CAN_MANAGE
+  - user_name: instructor2@example.com
+    level: CAN_MANAGE
+  - user_name: instructor3@example.com
+    level: CAN_MANAGE
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for the workshop
+    default: bancobricks_agents
+  serving_endpoint:
+    description: Model Serving endpoint created by agents.deploy() (notebook 07)
+    default: churn-watcher
+  slack_connection:
+    description: UC HTTP connection used by the publisher
+    default: slack_bancobricks
+  notify_email:
+    description: Who gets job failure emails
+    default: owner@example.com
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: https://oneenvazure.azuredatabricks.net
+  shared:
+    # Shared copy for co-instructors and attendees: /Workspace/Shared/... (no [dev] prefixes)
+    mode: production
+    workspace:
+      host: https://oneenvazure.azuredatabricks.net
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
