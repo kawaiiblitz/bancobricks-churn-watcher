@@ -71,9 +71,8 @@ Unity Catalog             │ LangGraph StateGraph · prompt v1/v2 · tools     
 | `scripts/` | `sql.sh`/`run_sql.py` (SQL local), `run_nb.sh` (un notebook como job serverless), `sync_core.sh`, `configure_app.py` |
 | `tests/` | Tests herméticos del núcleo + guardia de drift entre `src/` y la copia de Agent Bricks |
 
-## Inicio rápido (instructor)
+## Inicio rápido 
 
-Workspace de referencia: `https://oneenvazure.azuredatabricks.net` (perfil CLI `oneenv-finops`).
 
 ```bash
 # 0. auth + catálogo (en este workspace el catálogo se crea en la UI con "Default Storage": bancobricks_agents)
@@ -95,11 +94,7 @@ databricks secrets put-secret bancobricks_agents slack_webhook_url -p oneenv-fin
 
 # 4. tests
 cd churn_watcher_agentbricks && uv run pytest -q ../tests tests
-```
-
-**Proxy de PyPI:** el cómputo serverless del workspace instala desde PyPI público (no alcanza el proxy). Desde la laptop, donde
-PyPI público puede estar bloqueado, usa `UV_INDEX_URL=https://pypi-proxy.cloud.databricks.com/simple/` (y `--pip-index-url` en
-`agentbricks deploy` si el build de la App lo necesita).
+sita).
 
 **Acceso de co-instructores:** `instructor1@example.com`, `instructor2@example.com` y `instructor3@example.com` tienen `CAN_MANAGE` en todos los recursos del bundle (`databricks.yml`),
 `ALL PRIVILEGES` + `MANAGE` en el catálogo, y el setup / notebook 07 le dan `CAN_MANAGE` en el warehouse, el espacio de Genie, el
